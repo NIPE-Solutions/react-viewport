@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   library:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
       PLAYWRIGHT_HTML_OPEN: never
@@ -48,7 +48,7 @@ jobs:
           retention-days: 14
 
   website:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
       PLAYWRIGHT_HTML_OPEN: never

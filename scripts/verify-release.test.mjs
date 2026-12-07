@@ -15,10 +15,10 @@ const releaseScript = path.join(repositoryRoot, 'scripts/verify-release.mjs')
 
 const stablePackage = {
   name: '@nipe-solutions/react-viewport',
-  version: '1.0.0',
+  version: '1.0.1',
   publishConfig: { access: 'public', provenance: true, tag: 'latest' },
 }
-const stableChangelog = '# Changelog\n\n## 1.0.0\n\nStable release.\n'
+const stableChangelog = '# Changelog\n\n## 1.0.1\n\nStable release.\n'
 
 test('release metadata requires the git tag to exactly match the package version', () => {
   assert.throws(
@@ -26,7 +26,7 @@ test('release metadata requires the git tag to exactly match the package version
       validateReleaseMetadata({
         packageJson: stablePackage,
         changelog: stableChangelog,
-        gitTag: 'v1.0.1',
+        gitTag: 'v1.0.2',
         distTag: 'latest',
       }),
     /does not match package version/,
@@ -39,18 +39,18 @@ test('release metadata requires a changelog heading for the package version', ()
       validateReleaseMetadata({
         packageJson: stablePackage,
         changelog: '# Changelog\n',
-        gitTag: 'v1.0.0',
+        gitTag: 'v1.0.1',
         distTag: 'latest',
       }),
     /Changelog has no heading/,
   )
 })
 
-test('stable releases require exactly 1.0.0 with public latest and provenance policy', () => {
+test('stable releases require exactly 1.0.1 with public latest and provenance policy', () => {
   for (const patch of [
     { name: '@other/package' },
-    { version: '1.0.0-alpha.0' },
-    { version: '1.0.1' },
+    { version: '1.0.1-alpha.0' },
+    { version: '1.0.2' },
     { private: true },
     { publishConfig: { access: 'restricted', provenance: true, tag: 'latest' } },
     { publishConfig: { access: 'public', provenance: false, tag: 'latest' } },
@@ -60,7 +60,7 @@ test('stable releases require exactly 1.0.0 with public latest and provenance po
       validateReleaseMetadata({
         packageJson: { ...stablePackage, ...patch },
         changelog: stableChangelog,
-        gitTag: `v${patch.version ?? '1.0.0'}`,
+        gitTag: `v${patch.version ?? '1.0.1'}`,
         distTag: 'latest',
       }),
     )
@@ -70,7 +70,7 @@ test('stable releases require exactly 1.0.0 with public latest and provenance po
       validateReleaseMetadata({
         packageJson: stablePackage,
         changelog: stableChangelog,
-        gitTag: 'v1.0.0',
+        gitTag: 'v1.0.1',
         distTag: 'alpha',
       }),
     /latest/,
@@ -102,7 +102,7 @@ test('the guarded dry run inspects the tarball and never invokes npm publish', a
 import { appendFileSync } from 'node:fs'
 appendFileSync(process.env.RELEASE_TEST_CALL_LOG, JSON.stringify(process.argv.slice(2)) + '\\n')
 if (process.argv[2] !== 'pack') process.exit(91)
-process.stdout.write(JSON.stringify([{ filename: 'nipe-solutions-react-viewport-1.0.0.tgz', name: '@nipe-solutions/react-viewport', version: '1.0.0', size: 1234, unpackedSize: 5678, entryCount: 4, files: [{ path: 'LICENSE' }, { path: 'README.md' }, { path: 'dist/index.js' }, { path: 'package.json' }] }]))
+process.stdout.write(JSON.stringify([{ filename: 'nipe-solutions-react-viewport-1.0.1.tgz', name: '@nipe-solutions/react-viewport', version: '1.0.1', size: 1234, unpackedSize: 5678, entryCount: 4, files: [{ path: 'LICENSE' }, { path: 'README.md' }, { path: 'dist/index.js' }, { path: 'package.json' }] }]))
 `
   const fakeNpmPath = path.join(binDirectory, 'npm')
   await writeFile(fakeNpmPath, fakeNpm)
@@ -116,7 +116,7 @@ process.stdout.write(JSON.stringify([{ filename: 'nipe-solutions-react-viewport-
       '--root',
       fixtureDirectory,
       '--tag',
-      'v1.0.0',
+      'v1.0.1',
       '--dist-tag',
       'latest',
     ],
@@ -145,7 +145,7 @@ process.stdout.write(JSON.stringify([{ filename: 'nipe-solutions-react-viewport-
 test('npm availability accepts only a structured public-registry E404', () => {
   assert.equal(typeof release.ensureVersionIsUnpublished, 'function')
   const results = [
-    { status: 0, stdout: '"1.0.0"' },
+    { status: 0, stdout: '"1.0.1"' },
     { status: 1, stdout: '{"error":{"code":"E401"}}' },
     { status: 1, stdout: 'E404 not found' },
     { status: 1, stdout: '{"error":{"code":"E404"}}', signal: 'SIGTERM' },
@@ -154,15 +154,15 @@ test('npm availability accepts only a structured public-registry E404', () => {
   ]
   for (const result of results) {
     assert.throws(() =>
-      release.ensureVersionIsUnpublished(stablePackage.name, '1.0.0', () => result),
+      release.ensureVersionIsUnpublished(stablePackage.name, '1.0.1', () => result),
     )
   }
   assert.doesNotThrow(() =>
-    release.ensureVersionIsUnpublished(stablePackage.name, '1.0.0', (command, args, options) => {
+    release.ensureVersionIsUnpublished(stablePackage.name, '1.0.1', (command, args, options) => {
       assert.equal(command, 'npm')
       assert.deepEqual(args, [
         'view',
-        '@nipe-solutions/react-viewport@1.0.0',
+        '@nipe-solutions/react-viewport@1.0.1',
         'version',
         '--json',
         '--registry=https://registry.npmjs.org',
@@ -187,7 +187,7 @@ test('current-main guard rejects stale HEAD, stale remote, malformed or unavaila
   assert.equal(release.verifyCurrentMain({ env, run }), sha)
   for (const patch of [
     { GITHUB_EVENT_NAME: 'push' },
-    { GITHUB_REF: 'refs/tags/v1.0.0' },
+    { GITHUB_REF: 'refs/tags/v1.0.1' },
     { GITHUB_SHA: 'bad' },
     { GITHUB_SHA: 'b'.repeat(40) },
   ])

@@ -123,8 +123,8 @@ test('rejects a README opening without early discovery links', async () => {
 test('rejects release documentation that disagrees with the package version', async () => {
   await withMutatedDocuments(
     'package.json',
-    '"version": "1.0.0"',
     '"version": "1.0.1"',
+    '"version": "1.0.2"',
     (temporaryRoot) => expectVerificationFailure(temporaryRoot, /release version/i),
   )
 })

@@ -5,7 +5,7 @@ Thanks for helping improve `@nipe-solutions/react-viewport`. Please read the
 
 ## Development setup
 
-Use Node.js `>=24 <25` and npm `11.19.0`.
+Use Node.js 24 or 26 and npm `11.19.0`.
 
 ```sh
 NPM_CONFIG_USERCONFIG=/dev/null npm ci
@@ -61,7 +61,7 @@ change is introduced.
 
 ## Releases
 
-Follow [`docs/RELEASING.md`](docs/RELEASING.md) for the stable `1.0.0` staging
+Follow [`docs/RELEASING.md`](docs/RELEASING.md) for the stable `1.0.1` staging
 process. Its manual workflow validates current `main`, runs the full quality and
 three-engine browser gates, and verifies all installed consumers against one
 retained tarball before staging it for npm approval. Preserve the exact package
