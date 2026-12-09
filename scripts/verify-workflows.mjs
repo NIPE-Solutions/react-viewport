@@ -88,13 +88,13 @@ export function validateReleaseWorkflow(source) {
     { run: 'node scripts/verify-release.mjs --verify-current-main' },
     { run: 'node scripts/pack-artifact.mjs' },
     {
-      run: 'REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.0.tgz npm run test:package',
+      run: 'REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.1.tgz npm run test:package',
     },
     { run: 'node scripts/pack-artifact.mjs --verify-retained' },
     {
       uses: 'actions/upload-artifact@v7',
       with: {
-        name: 'npm-react-viewport-1.0.0-${{ github.sha }}',
+        name: 'npm-react-viewport-1.0.1-${{ github.sha }}',
         path: 'artifacts/',
         'if-no-files-found': 'error',
         'retention-days': '7',
@@ -104,7 +104,7 @@ export function validateReleaseWorkflow(source) {
     { run: 'node scripts/verify-release.mjs --ensure-unpublished' },
     { run: 'node scripts/verify-release.mjs --verify-current-main' },
     {
-      run: 'npm stage publish ./artifacts/nipe-solutions-react-viewport-1.0.0.tgz --ignore-scripts --provenance --access public --tag latest',
+      run: 'npm stage publish ./artifacts/nipe-solutions-react-viewport-1.0.1.tgz --ignore-scripts --provenance --access public --tag latest',
     },
   ]
   for (const [index, step] of steps.entries()) {

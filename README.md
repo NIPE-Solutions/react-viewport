@@ -24,7 +24,7 @@ Start with [CSS alternatives](#when-css-is-enough), then read [Keyboard and safe
 - You need one occasional value: read `window.visualViewport` directly.
 - React must react to shared layout/visual geometry: use React Viewport.
 
-> **Stable release:** `1.0.0`. Physical iPhone Safari and Android
+> **Stable release:** `1.0.1`. Physical iPhone Safari and Android
 > Chrome testing is pending. Read [browser limitations](#browser-terminology-and-limitations)
 > and [real-device QA](docs/REAL_DEVICE_QA.md) before making a support claim.
 
@@ -36,7 +36,7 @@ npm install @nipe-solutions/react-viewport
 
 The package has no runtime dependencies. It supports React and React DOM
 `^18.3.0 || ^19.0.0`, ships ESM, CommonJS, and TypeScript declarations, and
-requires Node.js `>=24 <25` for repository development.
+requires Node.js 24 or 26 for repository development.
 
 ## Quick start
 

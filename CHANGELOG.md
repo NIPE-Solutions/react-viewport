@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 — 2026-12-07
+
+- Support Node.js 26 alongside Node.js 24 and run the quality checks on both versions.
+
 ## 1.0.0
 
 First stable release of the existing geometry API, with React 18.3 and 19 support.

@@ -10,7 +10,7 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url))
 const defaultRepositoryRoot = path.resolve(scriptDirectory, '..')
 
 export const releaseName = '@nipe-solutions/react-viewport'
-export const releaseTarball = 'nipe-solutions-react-viewport-1.0.0.tgz'
+export const releaseTarball = 'nipe-solutions-react-viewport-1.0.1.tgz'
 
 export function npmEnvironment() {
   return { ...process.env, NPM_CONFIG_USERCONFIG: '/dev/null' }
@@ -18,7 +18,7 @@ export function npmEnvironment() {
 
 export function validatePackageMetadata(packageJson) {
   assert.equal(packageJson?.name, releaseName, 'Unexpected release package name')
-  assert.equal(packageJson.version, '1.0.0', 'This release requires exactly stable version 1.0.0')
+  assert.equal(packageJson.version, '1.0.1', 'This release requires exactly stable version 1.0.1')
   assert.notEqual(packageJson.private, true, 'Release package must not be private')
   assert.equal(packageJson.publishConfig?.access, 'public', 'Package access must be public')
   assert.equal(packageJson.publishConfig?.provenance, true, 'npm provenance must be enabled')
@@ -27,7 +27,7 @@ export function validatePackageMetadata(packageJson) {
 
 export function ensureVersionIsUnpublished(name, version, run = spawnSync) {
   assert.equal(name, releaseName, 'Unexpected registry package identity')
-  assert.equal(version, '1.0.0', 'Unexpected registry package version')
+  assert.equal(version, '1.0.1', 'Unexpected registry package version')
   const result = run(
     'npm',
     ['view', `${name}@${version}`, 'version', '--json', '--registry=https://registry.npmjs.org'],
@@ -95,7 +95,7 @@ function escapeRegularExpression(value) {
 
 export function validateReleaseMetadata({ packageJson, changelog, gitTag, distTag }) {
   validatePackageMetadata(packageJson)
-  assert.equal(distTag, 'latest', 'Stable version 1.0.0 must use the latest npm dist-tag')
+  assert.equal(distTag, 'latest', 'Stable version 1.0.1 must use the latest npm dist-tag')
 
   const expectedGitTag = `v${packageJson.version}`
   assert.equal(

@@ -7,6 +7,7 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { validateReleaseWorkflow } from './verify-workflows.mjs'
 
+const ciRunner = "runs-on: ${{ vars.NIPE_OSS_CI_RUNNER || 'ubuntu-latest' }}"
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const playwrightCli = path.join(repositoryRoot, 'node_modules/playwright/cli.js')
 
@@ -25,11 +26,16 @@ function assertOrdered(source, snippets) {
   }
 }
 
-test('quality CI installs reproducibly and runs the protected check on Node 24', async () => {
+test('quality CI installs reproducibly and runs the protected check on Node 24 and 26', async () => {
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
+  assert.equal(workflow.split(ciRunner).length - 1, 2)
 
   assert.match(workflow, /permissions:\s*\n\s+contents: read/)
-  assert.match(workflow, /node-version:\s*24/)
+  assert.match(workflow, /node: \[24, 26\]/)
+  assert.match(workflow, /node-version: \$\{\{ matrix\.node \}\}/)
+  assert.match(workflow, /check:\s+needs: quality\s+if: always\(\)/)
+  assert.match(workflow, /MATRIX_RESULT: \$\{\{ needs\.quality\.result \}\}/)
+  assert.match(workflow, /run: test "\$MATRIX_RESULT" = success/)
   assert.match(workflow, /cache:\s*['"]?npm['"]?/)
   assertOrdered(workflow, ['npm ci', 'npm run check'])
   assert.match(
@@ -42,6 +48,7 @@ test('quality CI installs reproducibly and runs the protected check on Node 24',
 
 test('browser CI runs independent library and website jobs with distinct persistent reports', async () => {
   const workflow = await readRepositoryFile('.github/workflows/browser.yml')
+  assert.equal(workflow.split(ciRunner).length - 1, 2)
 
   assert.match(workflow, /permissions:\s*\n\s+contents: read/)
   assert.match(workflow, /jobs:\s*\n\s+library:/)
@@ -145,21 +152,21 @@ test('release contract rejects bypassed guards, direct publication and extra exe
     [
       'consumer skipped',
       source.replace(
-        '      - run: REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.0.tgz npm run test:package\n',
+        '      - run: REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.1.tgz npm run test:package\n',
         '',
       ),
     ],
     [
       'wrong consumer bytes',
       source.replace(
-        'REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.0.tgz',
+        'REACT_VIEWPORT_PACKAGE_TARBALL=./artifacts/nipe-solutions-react-viewport-1.0.1.tgz',
         'REACT_VIEWPORT_PACKAGE_TARBALL=./other.tgz',
       ),
     ],
     [
       'wrong staged artifact',
       source.replace(
-        'npm stage publish ./artifacts/nipe-solutions-react-viewport-1.0.0.tgz',
+        'npm stage publish ./artifacts/nipe-solutions-react-viewport-1.0.1.tgz',
         'npm stage publish .',
       ),
     ],

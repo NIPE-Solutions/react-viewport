@@ -43,7 +43,7 @@ function fixture(context, patch = {}, esm = "import 'react'; import 'react/jsx-r
   mkdirSync(join(root, 'bin'))
   const metadata = {
     name: '@nipe-solutions/react-viewport',
-    version: '1.0.0',
+    version: '1.0.1',
     publishConfig: { access: 'public', provenance: true, tag: 'latest' },
     exports: {
       '.': { import: './dist/index.js', require: './dist/index.cjs', types: './dist/index.d.ts' },
@@ -141,12 +141,12 @@ test('provided bytes go to all five consumers without repacking, rebuilding or d
 })
 
 test('retained consumers reject the embedded identity before installing anything', (context) => {
-  const { root, calls, invoke } = fixture(context, { version: '1.0.1' })
+  const { root, calls, invoke } = fixture(context, { version: '1.0.2' })
   const metadata = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
-  writeFileSync(join(root, 'package.json'), JSON.stringify({ ...metadata, version: '1.0.0' }))
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ ...metadata, version: '1.0.1' }))
   const result = invoke()
   assert.notEqual(result.status, 0)
-  assert.match(result.stderr, /stable version 1\.0\.0|identity/)
+  assert.match(result.stderr, /stable version 1\.0\.1|identity/)
   assert.equal(existsSync(calls), false)
 })
 
